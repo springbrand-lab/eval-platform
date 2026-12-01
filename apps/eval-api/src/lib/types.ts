@@ -1,3 +1,4 @@
+import type { ManagementCaller, ManagementIam } from "../eval-management/iam.js";
 import type { RouteConfig, RouteHandler } from "@hono/zod-openapi";
 import type { DatasetService } from "@eval-platform/eval-dataset";
 import type { Metrics, ProjectComparison } from "@eval-platform/eval-metrics";
@@ -83,9 +84,12 @@ export interface ApiRuntime {
     readonly token: string;
     readonly submissions: Pick<EvaluationSubmissionStore, "target" | "save">;
   };
-  /** The trusted Moss management MCP; absent unless its independent Secret is set. */
+  /** The management API (MCP, uploads, downloads); absent unless its Secret or IAM is configured. */
   readonly evalManagement?: {
-    readonly token: string;
+    /** The old shared Moss secret; may do everything. Removed once every caller uses IAM tokens. */
+    readonly token?: string;
+    /** Accepts personal IAM tokens and checks each operation against the caller's Eval actions. */
+    readonly iam?: ManagementIam;
     readonly files: ManagementFiles;
     readonly store: ManagementStore;
     readonly spOrigin: string;
@@ -100,6 +104,8 @@ export type AppBindings = {
     services: OwnerServices;
     /** The takt user behind an eval-web request, for audit only; never an owner. */
     actor?: WebActor;
+    /** Set by the management API's authentication. */
+    managementCaller?: ManagementCaller;
   };
 } & PinoEnv;
 

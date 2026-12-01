@@ -10,6 +10,7 @@ import { loadApiConfig } from "./config/api.js";
 import { createEvalDb } from "./db/client.js";
 import { createPostgresEvaluationSubmissions } from "./db/evaluation-submissions.js";
 import { createManagementFiles } from "./eval-management/files.js";
+import { createManagementIam } from "./eval-management/iam.js";
 import { createPostgresManagementStore } from "./eval-management/store.js";
 import { createLangfuseScorePublisher } from "./langfuse/scores.js";
 import { errorDiagnostics } from "./lib/api-errors.js";
@@ -32,7 +33,9 @@ if (serviceUser?.id !== config.EVAL_SP_SERVICE_USER_ID || !serviceUser.email) {
   throw new Error("EVAL_SP_SERVICE_SESSION_TOKEN does not belong to EVAL_SP_SERVICE_USER_ID");
 }
 const db = createEvalDb(pool);
-const managementStore = config.EVAL_MANAGEMENT_MCP_TOKEN === undefined ? undefined : createPostgresManagementStore(db);
+const managementIam = config.iam === undefined ? undefined : createManagementIam(config.iam);
+const managementEnabled = config.EVAL_MANAGEMENT_MCP_TOKEN !== undefined || managementIam !== undefined;
+const managementStore = managementEnabled ? createPostgresManagementStore(db) : undefined;
 const managementFiles = managementStore === undefined ? undefined : createManagementFiles(
   managementStore, await openImportStaging(config.EVAL_BUNDLE_DIR, "management-uploads"));
 const importBoss = config.EVAL_DEV_SP_API_ORIGIN === undefined ? undefined : await openAgentImportBoss(config.DATABASE_URL, logger);
@@ -66,8 +69,9 @@ const runtime: ApiRuntime = {
     token: config.EVAL_RESULT_MCP_TOKEN,
     submissions: createPostgresEvaluationSubmissions(db, runQueue),
   } }),
-  ...(config.EVAL_MANAGEMENT_MCP_TOKEN === undefined ? {} : { evalManagement: {
-    token: config.EVAL_MANAGEMENT_MCP_TOKEN,
+  ...(!managementEnabled ? {} : { evalManagement: {
+    ...(config.EVAL_MANAGEMENT_MCP_TOKEN === undefined ? {} : { token: config.EVAL_MANAGEMENT_MCP_TOKEN }),
+    ...(managementIam === undefined ? {} : { iam: managementIam }),
     files: managementFiles!, store: managementStore!, spOrigin: config.EVAL_SP_API_ORIGIN,
   } }),
 };
