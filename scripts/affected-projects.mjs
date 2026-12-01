@@ -5,13 +5,13 @@ import { pathToFileURL } from "node:url";
 
 const APP_NAMES = [
   "@eval-platform/eval-api",
-  "@eval-platform/eval-cli",
+  "@springbrand/eval-cli",
   "@eval-platform/eval-web",
 ];
 
 const OUTPUT_NAMES = new Map([
   ["@eval-platform/eval-api", "api"],
-  ["@eval-platform/eval-cli", "cli"],
+  ["@springbrand/eval-cli", "cli"],
   ["@eval-platform/eval-web", "web"],
 ]);
 

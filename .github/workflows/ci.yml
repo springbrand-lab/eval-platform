@@ -163,7 +163,7 @@ jobs:
       - name: Prepare tests
         uses: ./.github/actions/prepare-workspace
         with:
-          package-filter: "@eval-platform/eval-cli"
+          package-filter: "@springbrand/eval-cli"
           cache-scope: cli
 
       - name: Restore Vitest cache
@@ -176,10 +176,10 @@ jobs:
             vitest-${{ runner.os }}-node-${{ hashFiles('.node-version') }}-${{ github.job }}-${{ hashFiles('pnpm-lock.yaml') }}-
 
       - name: Check Eval CLI
-        run: pnpm --filter @eval-platform/eval-cli check
+        run: pnpm --filter @springbrand/eval-cli check
 
       - name: Test Eval CLI
-        run: pnpm --filter @eval-platform/eval-cli test
+        run: pnpm --filter @springbrand/eval-cli test
 
   web:
     name: Test Eval Web

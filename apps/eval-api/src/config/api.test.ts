@@ -22,6 +22,14 @@ const importConfigurations = [
 ];
 
 describe("API configuration", () => {
+  it("accepts IAM only with all four variables", () => {
+    const iam = { IAM_ORIGIN: "https://iam.test/", IAM_CLIENT_ID: "eval", IAM_CLIENT_SECRET: "secret", IAM_TENANT_ID: "tenant-1" };
+    expect(loadApiConfig({ ...environment, ...iam }).iam)
+      .toEqual({ origin: "https://iam.test", clientId: "eval", clientSecret: "secret", tenantId: "tenant-1" });
+    expect(loadApiConfig(environment).iam).toBeUndefined();
+    expect(() => loadApiConfig({ ...environment, IAM_ORIGIN: iam.IAM_ORIGIN })).toThrow();
+  });
+
   it.each(importConfigurations)("uses the fixed Dev source with only Takt's credential for $name", ({ load }) => {
     expect(load({
       ...environment, SP_PLATFORM_RESOURCE_ADMIN_TOKEN: "existing-takt-sp-token",

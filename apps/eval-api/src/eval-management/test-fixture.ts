@@ -8,6 +8,7 @@ import type { SpObservationClient } from "../sp/observation.js";
 import { nativeAssistantMessage } from "../sp/native-test-fixture.js";
 import { parseEvaluationOutputSchema } from "../project-output-schema.js";
 import type { ManagementFiles } from "./files.js";
+import type { ManagementIam } from "./iam.js";
 import { requestApp, WEB_ORIGIN } from "../test-support.js";
 import { EVAL_MANAGEMENT_MCP_PATH } from "./mcp.js";
 import { fakeManagement } from "./management.test-support.js";
@@ -43,7 +44,7 @@ export async function toolValue(response: Response): Promise<Record<string, unkn
   return JSON.parse(body.result.content[0].text) as Record<string, unknown>;
 }
 
-export function setupManagement(configured = true, files?: ManagementFiles) {
+export function setupManagement(configured = true, files?: ManagementFiles, iam?: ManagementIam) {
   const managed = fakeManagement(OWNER);
   const savedSchemas = new Map<string, OutputSchemaRecord>([[
     SCHEMA, { outputSchemaId: SCHEMA, name: "Output", description: "Existing output",
@@ -163,7 +164,7 @@ export function setupManagement(configured = true, files?: ManagementFiles) {
     webOrigin: WEB_ORIGIN, webApiToken: WEB_TOKEN,
     spAdminToken: "unused",
     ...(configured ? { evalManagement: {
-      token: MANAGEMENT_TOKEN, files: files ?? managed.files, store: managed.store, spOrigin: "https://evalrapi.springbrand.ai",
+      token: MANAGEMENT_TOKEN, ...(iam ? { iam } : {}), files: files ?? managed.files, store: managed.store, spOrigin: "https://evalrapi.springbrand.ai",
     } } : {}),
     evaluationResults: { token: RESULT_TOKEN, submissions: { target: vi.fn(), save: vi.fn() } },
     serviceAccount: { user: { id: OWNER, role: "user" }, email: "fixed@example.test", sessionToken: "fixed-session" },

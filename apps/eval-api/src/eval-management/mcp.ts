@@ -15,6 +15,7 @@ import { METRICS_TOOL_RESULT_BYTES, record, redactLiteral, TAKT_RESULT_CHARS, te
 import { managementSchemas } from "./schemas.js";
 import { ManagementOutcomeUnknownError } from "./skill.js";
 import { callTool } from "./tools.js";
+import { callerMay, EvalActions, IamUnavailableError, TOOL_ACTIONS, type ManagementCaller } from "./iam.js";
 import { ManagementReconciliationUnknownError } from "./runs.js";
 import { MANAGEMENT_TRAJECTORY_PATH, streamTrajectory } from "./trajectory.js";
 import { MANAGEMENT_DOCUMENT_PATH, streamDocument } from "./documents.js";
@@ -332,6 +333,12 @@ async function handle(c: Context<AppBindings>, message: Record<string, unknown>)
       if (typeof name !== "string" || !Object.hasOwn(managementSchemas, name)) {
         return mcpError(id, -32602, "Unknown tool");
       }
+      const caller = c.var.managementCaller;
+      if (!caller || !callerMay(caller, TOOL_ACTIONS[name as keyof typeof managementSchemas])) {
+        return mcpResult(id, { content: [{ type: "text",
+          text: `AUTH_FORBIDDEN: This needs the IAM action ${TOOL_ACTIONS[name as keyof typeof managementSchemas]} in Eval. Ask an administrator to grant it.` }],
+          isError: true });
+      }
       try {
         // This read is bound to the common authenticated tools/call seam; no raw snapshot or bulk GET enters it.
         const result = name === "get_case_usage"
@@ -361,15 +368,37 @@ async function handle(c: Context<AppBindings>, message: Record<string, unknown>)
 
 const router = createRouter();
 
-/** Every management endpoint authenticates *before* leasing the fixed owner or reading a byte. */
+/**
+ * Every management endpoint authenticates *before* leasing the fixed owner or reading a byte: either the
+ * old shared Moss secret, or a personal IAM token whose holder (and Agent, when acting for them) holds
+ * `eval:app:use`. Each tool then checks its own action (`TOOL_ACTIONS`).
+ */
 export const managementBearer: MiddlewareHandler<AppBindings> = async (c, next) => {
   c.header("Cache-Control", "no-store");
   const management = c.env.evalManagement;
   if (!management) return c.json({ error: "Not found" }, 404);
   const bearer = c.req.header("authorization") ?? "";
-  if (!bearer.startsWith("Bearer ") || !sameSecret(management.token, bearer.slice(7))) {
-    return c.json({ error: "Unauthorized" }, 401);
+  if (!bearer.startsWith("Bearer ")) return c.json({ error: "Unauthorized" }, 401);
+  const token = bearer.slice(7);
+  if (management.token !== undefined && sameSecret(management.token, token)) {
+    c.set("managementCaller", { kind: "service" });
+    return next();
   }
+  if (!management.iam) return c.json({ error: "Unauthorized" }, 401);
+  let identity, granted;
+  try {
+    identity = await management.iam.identify(token);
+    if (!identity) return c.json({ error: "Unauthorized" }, 401);
+    granted = await management.iam.permissions(identity.agentPrincipalId
+      ? [identity.agentPrincipalId, identity.principalId] : [identity.principalId]);
+  } catch (error) {
+    if (error instanceof IamUnavailableError) return c.json({ error: "IAM unavailable" }, 503);
+    throw error;
+  }
+  const caller: ManagementCaller = { kind: "person", ...identity, actions: granted.actions };
+  if (!granted.active || !callerMay(caller, EvalActions.use)) return c.json({ error: "Forbidden" }, 403);
+  c.set("managementCaller", caller);
+  c.set("actor", { id: identity.principalId, name: identity.principalId });
   await next();
 };
 
