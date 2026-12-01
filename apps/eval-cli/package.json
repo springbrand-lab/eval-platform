@@ -1,20 +1,31 @@
 {
-  "name": "@eval-platform/eval-cli",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@springbrand/eval-cli",
+  "version": "0.1.0",
+  "description": "SpringBrand Eval from the command line, with the caller's own IAM permissions.",
+  "license": "UNLICENSED",
   "type": "module",
-  "scripts": {
-    "build": "tsc --noEmit",
-    "check": "tsc --noEmit",
-    "test": "vitest run"
+  "bin": {
+    "eval-cli": "dist/eval-cli.js"
   },
-  "dependencies": {
-    "@eval-platform/eval-contracts": "workspace:*",
-    "@eval-platform/eval-dataset": "workspace:*",
-    "@eval-platform/eval-metrics": "workspace:*",
-    "@eval-platform/eval-runtime": "workspace:*"
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "registry": "https://npm.cuecue.cc/"
+  },
+  "scripts": {
+    "build": "esbuild src/bin.ts --bundle --platform=node --format=esm --target=node24 --outfile=dist/eval-cli.js --banner:js=\"#!/usr/bin/env node\"",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "pnpm run build && pnpm run test"
   },
   "devDependencies": {
+    "@types/node": "26.1.2",
+    "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
     "vitest": "^4.1.10"
   }

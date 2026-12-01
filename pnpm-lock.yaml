@@ -115,20 +115,13 @@ importers:
         version: 2.9.1
 
   apps/eval-cli:
-    dependencies:
-      '@eval-platform/eval-contracts':
-        specifier: workspace:*
-        version: link:../../packages/eval-contracts
-      '@eval-platform/eval-dataset':
-        specifier: workspace:*
-        version: link:../../packages/eval-dataset
-      '@eval-platform/eval-metrics':
-        specifier: workspace:*
-        version: link:../../packages/eval-metrics
-      '@eval-platform/eval-runtime':
-        specifier: workspace:*
-        version: link:../../packages/eval-runtime
     devDependencies:
+      '@types/node':
+        specifier: 26.1.2
+        version: 26.1.2
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
