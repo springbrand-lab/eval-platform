@@ -15,7 +15,13 @@
     "node": ">=24"
   },
   "publishConfig": {
-    "registry": "https://npm.cuecue.cc/"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/springbrand-lab/eval-platform.git",
+    "directory": "apps/eval-cli"
   },
   "scripts": {
     "build": "esbuild src/bin.ts --bundle --platform=node --format=esm --target=node24 --outfile=dist/eval-cli.js --banner:js=\"#!/usr/bin/env node\"",
