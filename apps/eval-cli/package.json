@@ -9,6 +9,7 @@
   },
   "files": [
     "dist",
+    ".agents",
     "README.md"
   ],
   "engines": {
