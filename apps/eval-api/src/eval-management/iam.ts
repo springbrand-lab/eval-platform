@@ -3,8 +3,8 @@ import type { managementSchemas } from "./schemas.js";
 
 /**
  * A person (or an Agent acting for one) calls the management API with their own IAM access token
- * instead of the shared Moss secret. Eval knows who is calling and asks IAM what they may do:
- * there is no separate confirmation step, a granted action is enough.
+ * instead of the shared Moss secret. Eval knows who is calling and asks IAM, with that same token,
+ * what they may do: there is no separate confirmation step, a granted action is enough.
  *
  * Records are still written as the fixed Eval SP service account; the caller is recorded as the actor.
  */
@@ -64,8 +64,12 @@ export type IamIdentity = { principalId: string; agentPrincipalId: string | null
 export type ManagementIam = {
   /** The token's identity, or null when it is invalid, expired, or from another organization; throws IamUnavailableError when IAM's keys cannot be read. */
   identify(token: string): Promise<IamIdentity | null>;
-  /** Eval actions every given principal holds; `active` is false when any of them is gone or suspended. */
-  permissions(principals: readonly string[]): Promise<{ active: boolean; actions: ReadonlySet<string> }>;
+  /**
+   * The caller's Eval actions, asked of IAM with the caller's own token (an Agent acting for a person
+   * gets only what both hold). `active` is false when IAM refuses the token: the person or Agent is
+   * gone or suspended, or an Agent acts for nobody.
+   */
+  permissions(token: string, identity: IamIdentity): Promise<{ active: boolean; actions: ReadonlySet<string> }>;
 };
 
 /** jose's codes for a token that is malformed, expired, wrongly signed or for a key IAM does not have. */
@@ -79,14 +83,12 @@ const INVALID_TOKEN_CODES = new Set([
 export class IamUnavailableError extends Error {}
 
 /**
- * Verifies tokens locally against IAM's JWKS and asks IAM's application API (as the Eval application)
- * for permissions. An Agent acting for a person may do only what both may do (`permissions/shared`).
- * Answers are cached for `cacheMs` so a grant or suspension takes effect within that window.
+ * Verifies tokens locally against IAM's JWKS and asks IAM for the caller's Eval actions with the caller's
+ * own token (`GET /api/v1/admin/me/permissions?applications=eval`), so Eval needs no IAM credential of its
+ * own. Answers are cached per caller for `cacheMs`, so a grant or suspension takes effect within that window.
  */
 export function createManagementIam(options: {
   origin: string;
-  clientId: string;
-  clientSecret: string;
   /** The IAM organization Eval serves; tokens from any other organization are rejected. */
   tenantId: string;
   cacheMs?: number;
@@ -99,24 +101,8 @@ export function createManagementIam(options: {
   const fetcher = options.fetch ?? globalThis.fetch.bind(globalThis);
   const now = options.now ?? Date.now;
   const cacheMs = options.cacheMs ?? 30_000;
-  const basic = `Basic ${Buffer.from(`${encodeURIComponent(options.clientId)}:${encodeURIComponent(options.clientSecret)}`).toString("base64")}`;
   const cache = new Map<string, { value: { active: boolean; actions: ReadonlySet<string> }; expires: number }>();
-
-  async function call<T>(path: string, body: unknown): Promise<T> {
-    let response: Response;
-    try {
-      response = await fetcher(`${options.origin}${path}`, {
-        method: "POST", redirect: "manual",
-        headers: { Authorization: basic, "Content-Type": "application/json", "X-IAM-Tenant": options.tenantId },
-        body: JSON.stringify(body),
-      });
-    } catch (cause) {
-      throw new IamUnavailableError(`IAM ${path} unreachable`, { cause });
-    }
-    const json = await response.json().catch(() => null) as { success?: boolean; msg?: T } | null;
-    if (!response.ok || !json?.success) throw new IamUnavailableError(`IAM ${path} → ${response.status}`);
-    return json.msg as T;
-  }
+  const path = `/api/v1/admin/me/permissions?applications=${EVAL_APPLICATION}`;
 
   return {
     async identify(token) {
@@ -137,16 +123,27 @@ export function createManagementIam(options: {
       }
       return { principalId: claims.sub, agentPrincipalId: null };
     },
-    async permissions(principals) {
-      const key = principals.join("\u0000");
+    async permissions(token, identity) {
+      const key = `${identity.principalId}\u0000${identity.agentPrincipalId ?? ""}`;
       const hit = cache.get(key);
       if (hit && hit.expires > now()) return hit.value;
-      type Row = { action: string };
-      const value = principals.length === 1
-        ? await call<{ status: string; permissions: Row[] }>("/api/v1/app/permissions", { principal: principals[0] })
-          .then((result) => ({ active: result.status === "active", actions: new Set(result.permissions.map((row) => row.action)) }))
-        : await call<{ allowed: boolean; permissions: Row[] }>("/api/v1/app/permissions/shared", { principals })
-          .then((result) => ({ active: result.allowed, actions: new Set(result.permissions.map((row) => row.action)) }));
+      let response: Response;
+      try {
+        response = await fetcher(`${options.origin}${path}`, {
+          method: "GET", redirect: "manual", headers: { Authorization: `Bearer ${token}` },
+        });
+      } catch (cause) {
+        throw new IamUnavailableError("IAM is unreachable", { cause });
+      }
+      // IAM refusing the token (suspended, removed, an Agent acting for nobody) is a refusal, not an outage.
+      if (response.status === 401 || response.status === 403) {
+        await response.body?.cancel().catch(() => undefined);
+        return { active: false, actions: new Set<string>() };
+      }
+      const json = await response.json().catch(() => null) as { success?: boolean; msg?: { applications?: Record<string, unknown> } } | null;
+      if (!response.ok || !json?.success) throw new IamUnavailableError(`IAM permissions → ${response.status}`);
+      const listed = json.msg?.applications?.[EVAL_APPLICATION];
+      const value = { active: true, actions: new Set(Array.isArray(listed) ? listed.filter((item): item is string => typeof item === "string") : []) };
       cache.set(key, { value, expires: now() + cacheMs });
       return value;
     },

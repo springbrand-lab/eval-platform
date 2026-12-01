@@ -389,8 +389,7 @@ export const managementBearer: MiddlewareHandler<AppBindings> = async (c, next) 
   try {
     identity = await management.iam.identify(token);
     if (!identity) return c.json({ error: "Unauthorized" }, 401);
-    granted = await management.iam.permissions(identity.agentPrincipalId
-      ? [identity.agentPrincipalId, identity.principalId] : [identity.principalId]);
+    granted = await management.iam.permissions(token, identity);
   } catch (error) {
     if (error instanceof IamUnavailableError) return c.json({ error: "IAM unavailable" }, 503);
     throw error;

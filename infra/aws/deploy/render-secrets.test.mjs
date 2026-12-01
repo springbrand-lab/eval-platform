@@ -121,6 +121,15 @@ test("database credentials are escaped and the connection verifies TLS", () => {
   assert.equal(url.searchParams.get("sslrootcert"), "/etc/ssl/certs/aws-rds-global-bundle.pem");
 });
 
+test("the API alone gets IAM's origin and organization for personal tokens", () => {
+  const result = render({ ...source, IAM_ORIGIN: "https://iam.test", IAM_TENANT_ID: "tenant-1" });
+  assert.equal(result.status, 0, result.stderr);
+  const services = JSON.parse(result.stdout).services;
+  assert.equal(services.api.environment.IAM_ORIGIN, "https://iam.test");
+  assert.equal(services.api.environment.IAM_TENANT_ID, "tenant-1");
+  assert.equal(services["run-worker"].environment.IAM_ORIGIN, undefined);
+});
+
 test("evidence and score credentials do not spread to import consumer", () => {
   const result = render({
     ...source,
