@@ -34,6 +34,12 @@ Complex inputs (Projects, Agents, Runs) are JSON: `--json '{…}'`, `--json @fil
 (stdin). Positionals and flags set fields on top of it. `eval-cli call <operation> --json …` runs any
 operation directly.
 
+## Skill
+
+`.agents/skills/eval-cli/SKILL.md` teaches an Agent the rules (permissions, keys and retries, files, the usual
+flow). It ships in the package and is uploaded to IAM's platform Skill library on release:
+`myco plugin-skills set eval-cli --file .agents/skills/eval-cli`. The `eval` Plugin lists it.
+
 ## Release
 
 `pnpm --filter @springbrand/eval-cli build` bundles `dist/eval-cli.js`. Publish to public npm
