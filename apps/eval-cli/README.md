@@ -36,5 +36,5 @@ operation directly.
 
 ## Release
 
-`pnpm --filter @springbrand/eval-cli build` bundles `dist/eval-cli.js`; publish to the private
-registry (`npm.cuecue.cc`) with a patch version bump.
+`pnpm --filter @springbrand/eval-cli build` bundles `dist/eval-cli.js`. Publish to public npm
+(`npm publish` in `apps/eval-cli`) with a patch version bump. Install with `npm i -g @springbrand/eval-cli`.
