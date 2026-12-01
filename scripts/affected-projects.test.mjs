@@ -13,9 +13,10 @@ test("keeps an app-local change isolated", () => {
 });
 
 test("includes workspace dependents", () => {
+  // eval-cli is a standalone client of the Eval API and depends on no workspace package.
   assert.deepEqual(affectedProjects(["packages/eval-contracts/src/model.ts"]), {
     api: true,
-    cli: true,
+    cli: false,
     web: true,
     packages: true,
     any: true,
