@@ -158,17 +158,37 @@ describe("eval-cli", () => {
     });
   });
 
-  it("reassembles a document from its chunks after the manifest", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "eval-cli-"));
-    const out = join(dir, "schema.json");
+  describe("document download", () => {
     const content = Buffer.from('{"type":"object"}');
-    const app = setup(() => new Response([
+    const display = { totalBytes: content.length, sha256: createHash("sha256").update(content).digest("hex") };
+    const serve = (manifest: Record<string, unknown>) => setup(() => new Response([
       JSON.stringify({ type: "chunk", offset: 0, base64: content.subarray(0, 5).toString("base64") }),
       JSON.stringify({ type: "chunk", offset: 5, base64: content.subarray(5).toString("base64") }),
-      JSON.stringify({ type: "manifest", format: "eval-management-json/v1", kind: "output_schema", outputSchemaId: "o1", displayComplete: true }),
+      JSON.stringify({ type: "manifest", format: "eval-management-json/v1", kind: "output_schema", outputSchemaId: "o1",
+        display, sourceRedacted: false, withheld: false, displayComplete: true, ...manifest }),
     ].join("\n") + "\n"));
-    expect(await app.run(["schema", "show", "--id", "o1", "--out", out])).toBe(0);
-    expect(await readFile(out, "utf8")).toBe('{"type":"object"}');
+
+    it("reassembles the chunks when size and SHA-256 match the manifest", async () => {
+      const dir = await mkdtemp(join(tmpdir(), "eval-cli-"));
+      const out = join(dir, "schema.json");
+      const app = serve({});
+      expect(await app.run(["schema", "show", "--id", "o1", "--out", out])).toBe(0);
+      expect(await readFile(out, "utf8")).toBe('{"type":"object"}');
+    });
+
+    it.each([
+      ["a wrong SHA-256", { display: { ...display, sha256: "0".repeat(64) } }],
+      ["a wrong size", { display: { ...display, totalBytes: 3 } }],
+      ["bytes for a withheld display", { display: null }],
+      ["no display", { display: undefined }],
+      ["another Schema", { outputSchemaId: "o2" }],
+    ])("leaves no file for %s", async (_label, manifest) => {
+      const dir = await mkdtemp(join(tmpdir(), "eval-cli-"));
+      const app = serve(manifest);
+      expect(await app.run(["schema", "show", "--id", "o1", "--out", join(dir, "s.json")])).toBe(1);
+      expect(app.err.join("")).toMatch(/^DOWNLOAD_INVALID/u);
+      expect(await readdir(dir)).toEqual([]);
+    });
   });
 
   it("prints usage and per-command help", async () => {

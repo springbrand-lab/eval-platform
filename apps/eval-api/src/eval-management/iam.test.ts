@@ -66,6 +66,7 @@ describe("management API with personal IAM tokens", () => {
       [fakeIam([]).iam, "person-token", 403],
       [fakeIam([EvalActions.use], { active: false }).iam, "person-token", 403],
       [fakeIam([EvalActions.use], { unavailable: true }).iam, "person-token", 503],
+      [{ ...fakeIam([EvalActions.use]).iam, identify: async () => { throw new IamUnavailableError("keys"); } }, "person-token", 503],
     ];
     for (const [iam, token, status] of cases) {
       const app = setupManagement(true, undefined, iam);
@@ -114,7 +115,16 @@ describe("createManagementIam", () => {
   it("rejects another organization's token, account tokens and invalid tokens", async () => {
     expect(await setup(claims({ ...base, typ: "human", sub: "p", tid: "other", acc: "a", sid: "s" })).iam.identify("t")).toBeNull();
     expect(await setup(claims({ typ: "account", sub: "a", sid: "s", iat: 0, exp: 0, iss: "x" })).iam.identify("t")).toBeNull();
-    expect(await setup(new Error("bad signature")).iam.identify("t")).toBeNull();
+    const jose = (code: string) => Object.assign(new Error(code), { code });
+    for (const code of ["ERR_JWS_INVALID", "ERR_JWT_EXPIRED", "ERR_JWS_SIGNATURE_VERIFICATION_FAILED", "ERR_JWKS_NO_MATCHING_KEY"]) {
+      expect(await setup(jose(code)).iam.identify("t")).toBeNull();
+    }
+  });
+
+  it("reports IAM as unavailable, not the token as invalid, when IAM's keys cannot be read", async () => {
+    for (const error of [Object.assign(new Error("timeout"), { code: "ERR_JWKS_TIMEOUT" }), new TypeError("fetch failed")]) {
+      await expect(setup(error).iam.identify("t")).rejects.toBeInstanceOf(IamUnavailableError);
+    }
   });
 
   it("uses the shared endpoint for an Agent and a person, and caches answers briefly", async () => {

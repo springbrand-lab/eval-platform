@@ -62,11 +62,18 @@ export function callerMay(caller: ManagementCaller, action: EvalAction): boolean
 export type IamIdentity = { principalId: string; agentPrincipalId: string | null };
 
 export type ManagementIam = {
-  /** The token's identity, or null when it is invalid, expired, or from another organization. */
+  /** The token's identity, or null when it is invalid, expired, or from another organization; throws IamUnavailableError when IAM's keys cannot be read. */
   identify(token: string): Promise<IamIdentity | null>;
   /** Eval actions every given principal holds; `active` is false when any of them is gone or suspended. */
   permissions(principals: readonly string[]): Promise<{ active: boolean; actions: ReadonlySet<string> }>;
 };
+
+/** jose's codes for a token that is malformed, expired, wrongly signed or for a key IAM does not have. */
+const INVALID_TOKEN_CODES = new Set([
+  "ERR_JWS_INVALID", "ERR_JWT_INVALID", "ERR_JWT_EXPIRED", "ERR_JWT_CLAIM_VALIDATION_FAILED",
+  "ERR_JWS_SIGNATURE_VERIFICATION_FAILED", "ERR_JWKS_NO_MATCHING_KEY", "ERR_JWKS_MULTIPLE_MATCHING_KEYS",
+  "ERR_JOSE_ALG_NOT_ALLOWED", "ERR_JOSE_NOT_SUPPORTED",
+]);
 
 /** Thrown when IAM cannot answer; the caller gets a 503, never a silent allow. */
 export class IamUnavailableError extends Error {}
@@ -114,7 +121,14 @@ export function createManagementIam(options: {
   return {
     async identify(token) {
       let claims;
-      try { claims = await verifier.verify(token); } catch { return null; }
+      try {
+        claims = await verifier.verify(token);
+      } catch (error) {
+        // A bad token is the caller's problem (401); failing to fetch IAM's keys is IAM's (503).
+        const code = (error as { code?: unknown } | null)?.code;
+        if (typeof code === "string" && INVALID_TOKEN_CODES.has(code)) return null;
+        throw new IamUnavailableError("Could not verify the token against IAM's keys", { cause: error });
+      }
       if (claims.typ === "account" || claims.tid !== options.tenantId) return null;
       if (claims.typ === "agent") {
         return claims.obo

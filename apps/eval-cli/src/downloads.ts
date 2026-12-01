@@ -47,8 +47,8 @@ export function verifyTrajectory(request: TrajectoryRequest) {
 
 /**
  * A document (output Schema, a Project's frozen Schema, an Evaluation result) arrives as ordered base64
- * chunks and a final manifest. The file is the reassembled JSON, kept only after the manifest arrives
- * with the expected identity and every chunk in order.
+ * chunks and a final manifest. The file is the reassembled JSON, kept only when the manifest arrives with
+ * the expected identity and its size and SHA-256 match the chunks.
  */
 export function verifyDocument(expected: Record<string, string | undefined>) {
   return async (lines: LineSink): Promise<Record<string, unknown>> => {
@@ -75,6 +75,15 @@ export function verifyDocument(expected: Record<string, string | undefined>) {
     for (const [key, value] of Object.entries(expected)) {
       if (value !== undefined && manifest[key] !== value) throw invalid(`The document's ${key} does not match the request`);
     }
-    return { manifest, content: Buffer.concat(chunks) };
+    // `display` is the SHA-256 and size of the displayed JSON; null means it is withheld and no bytes were sent.
+    const content = Buffer.concat(chunks);
+    const display = manifest.display as { totalBytes?: unknown; sha256?: unknown } | null | undefined;
+    if (display === null) {
+      if (content.length) throw invalid("The document sent bytes for a withheld display");
+    } else if (!display || display.totalBytes !== content.length
+      || display.sha256 !== createHash("sha256").update(content).digest("hex")) {
+      throw invalid("The document's size or SHA-256 does not match its manifest");
+    }
+    return { manifest, content };
   };
 }

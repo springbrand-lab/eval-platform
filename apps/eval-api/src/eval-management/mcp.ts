@@ -384,10 +384,11 @@ export const managementBearer: MiddlewareHandler<AppBindings> = async (c, next) 
     c.set("managementCaller", { kind: "service" });
     return next();
   }
-  const identity = management.iam ? await management.iam.identify(token) : null;
-  if (!management.iam || !identity) return c.json({ error: "Unauthorized" }, 401);
-  let granted;
+  if (!management.iam) return c.json({ error: "Unauthorized" }, 401);
+  let identity, granted;
   try {
+    identity = await management.iam.identify(token);
+    if (!identity) return c.json({ error: "Unauthorized" }, 401);
     granted = await management.iam.permissions(identity.agentPrincipalId
       ? [identity.agentPrincipalId, identity.principalId] : [identity.principalId]);
   } catch (error) {
