@@ -13,7 +13,7 @@ interface HostProps {
 
 interface WujieWindow {
   __POWERED_BY_WUJIE__?: boolean;
-  $wujie?: { props?: HostProps; bus?: { $on(event: string, fn: (value: string) => void): void; $off(event: string, fn: (value: string) => void): void } };
+  $wujie?: { shadowRoot?: ShadowRoot; props?: HostProps; bus?: { $on(event: string, fn: (value: string) => void): void; $off(event: string, fn: (value: string) => void): void } };
 }
 
 const wujie = typeof window === "undefined" ? undefined : (window as unknown as WujieWindow);
@@ -64,4 +64,18 @@ export function followHostTheme(apply: (dark: boolean) => void): () => void {
   const onTheme = (theme: string) => apply(theme === "dark");
   bus.$on("springbrand:theme", onTheme);
   return () => bus.$off("springbrand:theme", onTheme);
+}
+
+/**
+ * Wujie delegates document listeners to its public ShadowRoot, but Radix dispatches
+ * layer updates on the iframe Document itself. Bridge that one notification before
+ * mounting React so pointer permissions and the topmost layer stay current.
+ */
+export function bridgeHostLayerUpdates(): () => void {
+  const root = wujie?.$wujie?.shadowRoot;
+  if (!root) return () => undefined;
+  const event = "dismissableLayer.update";
+  const forward = () => root.dispatchEvent(new Event(event));
+  EventTarget.prototype.addEventListener.call(document, event, forward);
+  return () => EventTarget.prototype.removeEventListener.call(document, event, forward);
 }

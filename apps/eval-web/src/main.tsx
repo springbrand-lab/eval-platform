@@ -5,14 +5,16 @@ import { createRoot } from "react-dom/client";
 import { toast } from "sonner";
 import { ApiError } from "@/api-sdk/client";
 import { describeError } from "@/lib/errors";
-import { followHostTheme, hosted } from "@/lib/host";
+import { bridgeHostLayerUpdates, followHostTheme, hosted } from "@/lib/host";
 import { applyTheme, watchSystemTheme } from "@/lib/theme";
 import { routeTree } from "./routeTree.gen";
 import "./styles/index.css";
 
-// Inside the main App its appearance rules; on its own Eval keeps its own setting.
-if (hosted) followHostTheme((dark) => document.documentElement.classList.toggle("dark", dark));
-else {
+// Initialize host integration before React; standalone Eval keeps its own appearance.
+if (hosted) {
+  bridgeHostLayerUpdates();
+  followHostTheme((dark) => document.documentElement.classList.toggle("dark", dark));
+} else {
   applyTheme();
   watchSystemTheme();
 }
