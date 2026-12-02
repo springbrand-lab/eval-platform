@@ -27,6 +27,37 @@ describe("inside the main App", () => {
   });
 
   it("is not hosted on its own", async () => {
-    expect((await import("./host")).hosted).toBe(false);
+    const host = await import("./host");
+    expect(host.hosted).toBe(false);
+    const dispatch = document.dispatchEvent;
+    host.bridgeHostLayerUpdates()();
+    expect(document.dispatchEvent).toBe(dispatch);
+  });
+
+  it("forwards only Radix layer updates to the public shadow root and removes the listener on cleanup", async () => {
+    const element = document.createElement("div");
+    document.body.append(element);
+    const shadowRoot = element.attachShadow({ mode: "open" });
+    Object.assign(window, { $wujie: { shadowRoot } });
+    const host = await import("./host");
+    const notified = vi.fn();
+    const unrelated = vi.fn();
+    const escaped = vi.fn();
+    const dispatch = document.dispatchEvent;
+    shadowRoot.addEventListener("dismissableLayer.update", notified);
+    shadowRoot.addEventListener("click", unrelated);
+    element.addEventListener("dismissableLayer.update", escaped);
+    const stop = host.bridgeHostLayerUpdates();
+    try {
+      document.dispatchEvent(new Event("dismissableLayer.update"));
+      expect(notified).toHaveBeenCalledTimes(1);
+      expect(escaped).not.toHaveBeenCalled();
+      document.dispatchEvent(new MouseEvent("click"));
+      expect(unrelated).not.toHaveBeenCalled();
+      expect(document.dispatchEvent).toBe(dispatch);
+      stop();
+      document.dispatchEvent(new Event("dismissableLayer.update"));
+      expect(notified).toHaveBeenCalledTimes(1);
+    } finally { stop(); element.remove(); }
   });
 });

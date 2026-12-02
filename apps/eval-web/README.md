@@ -4,6 +4,8 @@ Eval 的内部管理界面：准备测试集与初始资源、上传评估结果
 
 ## 技术栈
 
+主应用通过 wujie 的 Shadow DOM 挂载 Eval 时，document 事件订阅被转交 ShadowRoot，`document.dispatchEvent` 仍在 iframe Document 派发。`main.tsx` 在 React 挂载前安装 `bridgeHostLayerUpdates`，通过原生 EventTarget 订阅把固定的 `dismissableLayer.update` 通知送到公开的 `$wujie.shadowRoot`，让 Radix 正常更新点击权限、嵌套层级与 Escape 处理。独立页和降级 iframe 不安装转发；不改写 DOM 事件 API，也不转发用户输入或跨应用事件。
+
 与 sp-platform `apps/web` 对齐：React 19、Vite、TanStack Router（文件路由，生成 `src/routeTree.gen.ts`）、TanStack Query、Tailwind CSS v4、`@springbrand/http`（解析 Eval API 的 `{success, msg, errMsg, code}` 信封）、lucide-react、sonner。只读会话复用 SP 聊天页同一套渲染：`@springbrand/message-panel/cloud-os` 的 `CloudOsRoot` 与 `CloudOsChatMessages`（不传任何回调，审批禁用）。样式按该包的宿主要求接入：`src/styles/index.css` 中所有 `@import`（含 `tw-animate-css`、`streamdown/styles.css`、`cloud-os.css`）放在最前，并用显式 glob 把 `cloud-os` 源码与 streamdown 产物加入 `@source`。领域类型从 `@eval-platform/*` 包以 `import type` 引入。
 
 所有业务表格共用 `useTablePagination` / `TablePagination`，固定每页 20 条，提供上一页、下一页、当前页和已知的总页数/记录数。通用管理列表先筛选、排序再分页，全选只作用于当前页，已选身份跨页保留；搜索、排序或列表范围变化回到第一页，数据缩减时页码保持有效。用例结果按父用例分页，整体结果行固定展示且仍覆盖完整范围，展开采样超过 20 条时独立翻页并保留全局采样序号。统计表和逐 Agent 导入结果同样分页，不改变汇总值；候选 Agent 沿用已有每页 20 条的服务端游标，仅复用分页控件，不猜测未知总量或预读全部页面。只读产物/会话中的原始内容不属于业务列表分页范围。
