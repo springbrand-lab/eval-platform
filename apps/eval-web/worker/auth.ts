@@ -8,6 +8,8 @@
 // The session is a signed HttpOnly cookie; nothing is stored server-side. Every API request still asks
 // IAM (cached briefly) whether the person is active and may use Eval. Failures land on `/?auth_error=…`.
 
+import { EvalActions } from "@eval-platform/eval-contracts/actions";
+
 export interface AuthEnv {
   readonly IAM_ORIGIN: string;
   readonly IAM_CLIENT_ID: string;
@@ -17,7 +19,7 @@ export interface AuthEnv {
 }
 
 /** The IAM action that lets someone use Eval; also the application's sign-in requirement in IAM. */
-export const EVAL_ACTION = "eval:app:use";
+export const EVAL_ACTION = EvalActions.use;
 
 export interface SessionUser {
   readonly id: string;

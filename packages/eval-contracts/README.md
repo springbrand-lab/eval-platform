@@ -1,5 +1,14 @@
 # @eval-platform/eval-contracts
 
+## IAM action catalog
+
+`./actions` (`src/actions.ts`) is the only list of Eval's saas-iam actions (application key `eval`).
+Eval API maps management tools to them and the Web Worker requires `eval:app:use` to sign in. Pushing to
+`main` publishes the whole list through `.github/workflows/iam-actions.yml` with
+`scripts/publish-actions.mts`: IAM replaces the catalog, so an action removed here is deleted with its
+grants. `pnpm iam:actions` previews locally (credentials from the environment or `apps/eval-web/.dev.vars`).
+The file has no imports so CI publishes it without installing the workspace.
+
 ## New SP Pi-native evidence and resource boundary
 
 `native-trajectory.ts` describes the browser-safe structural evidence/resource

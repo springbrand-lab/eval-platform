@@ -127,6 +127,8 @@ Owns stable runtime/evaluation types shared across packages: Project and its fix
 An owner-scoped output-format catalog holds standalone named draft 2020-12 JSON Schema files with immutable bodies; the evaluation plan stores the selected ID and its content digest. Every pipeline/evaluation Run requires an evaluation plan. Runtime resolves the Schema by ID, even after its catalog entry is soft-deleted, and every Evaluation Agent receives it at the fixed path `/evaluation-output.schema.json` in its confined Workspace before submission (see [Eval SP Harness](eval-sp-harness-protocol.md)).
 
 It is the only place for cross-package evaluation contracts.
+
+Its dependency-free `./actions` export is the only list of Eval's saas-iam actions; CI publishes it to IAM on push to `main`.
 `InitialResourceFile` describes the read-only file inventory
 (`path`, `mediaType`, `byteSize`) shared by API and Web; bytes stay in the existing
 Bundle directory. `AgentResourceSnapshot` carries SP usage/billing facts and

@@ -9,21 +9,8 @@ import type { managementSchemas } from "./schemas.js";
  * Records are still written as the fixed Eval SP service account; the caller is recorded as the actor.
  */
 
-/** The IAM application key of Eval; its permission catalog holds the actions below. */
-export const EVAL_APPLICATION = "eval";
-export const EvalActions = {
-  /** Read anything, preview a Run, stage an upload. Also required for every other action. */
-  use: "eval:app:use",
-  /** Save initial resources, prepare inputs, bind data resources. */
-  dataWrite: "eval:data:write",
-  /** Upload Agent Skills and references, create output Schemas and Agents. */
-  agentWrite: "eval:agent:write",
-  /** Create a Project (and its first Run). */
-  projectCreate: "eval:project:create",
-  /** Submit or stop a Run. */
-  runSubmit: "eval:run:submit",
-} as const;
-export type EvalAction = (typeof EvalActions)[keyof typeof EvalActions];
+export { EVAL_APPLICATION, EvalActions, type EvalAction } from "@eval-platform/eval-contracts/actions";
+import { EVAL_APPLICATION, EvalActions, type EvalAction } from "@eval-platform/eval-contracts/actions";
 
 /** The action each management tool needs. A tool missing here cannot be called with an IAM token. */
 export const TOOL_ACTIONS: Record<keyof typeof managementSchemas, EvalAction> = {

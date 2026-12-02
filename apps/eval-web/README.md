@@ -112,7 +112,7 @@ Worker 配置见 `wrangler.jsonc`：`IAM_ORIGIN`、`IAM_CLIENT_ID`、`EVAL_API_O
 
 1. IAM 后台 → 应用：`eval` 应用的回调地址为 `https://eval.cuecue.cc/api/auth/callback`；把 `wrangler.jsonc` 的 `IAM_CLIENT_ID` 改为它的客户端 ID。
 2. `wrangler secret put IAM_CLIENT_SECRET`（应用的客户端密钥）和 `wrangler secret put SESSION_SECRET`（至少 32 位随机值）。
-3. 用应用凭据 `PUT /api/v1/app/actions` 发布 `eval:app:use`，在 IAM 里把它设为登录需要的功能点，并授权给使用 Eval 的人。
+3. 功能点只在 `packages/eval-contracts/src/actions.ts` 里维护，push 到 `main` 时 `.github/workflows/iam-actions.yml` 用仓库 Secrets `IAM_CLIENT_ID` / `IAM_CLIENT_SECRET` 整份发布到 IAM（`PUT /api/v1/app/actions`，清单里删掉的功能点连同授权一起删除；`pnpm iam:actions` 本地预览）。在 IAM 里把 `eval:app:use` 设为登录需要的功能点，并授权给使用 Eval 的人。轮换客户端密钥时同时更新 `wrangler secret` 和仓库 Secret。
 
 部署后 CI 的「Smoke Eval Web」检查 `/healthz`、未登录时 `/api/auth/me` 为 401、`/api/auth/login` 跳到带客户端 ID 的 IAM 授权地址；其中任一项失败即部署失败。
 

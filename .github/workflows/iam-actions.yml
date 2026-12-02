@@ -1,0 +1,33 @@
+name: Publish IAM actions
+
+# 本应用的功能点只在 packages/eval-contracts/src/actions.ts 里维护，
+# push 到 main 时整份发布到 saas-iam：清单里没有的功能点会连同授权一起删掉（各组织的安装一起）。
+# 从 saas-hr 的 .github/workflows/iam-actions.yml 复制。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - packages/eval-contracts/src/actions.ts
+      - packages/eval-contracts/scripts/publish-actions.mts
+      - .github/workflows/iam-actions.yml
+  workflow_dispatch:
+
+concurrency:
+  group: iam-actions
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Publish
+        env:
+          IAM_ORIGIN: https://iam.cuecue.cc
+          IAM_CLIENT_ID: ${{ secrets.IAM_CLIENT_ID }}
+          IAM_CLIENT_SECRET: ${{ secrets.IAM_CLIENT_SECRET }}
+        run: npx --yes tsx@4 packages/eval-contracts/scripts/publish-actions.mts --write
