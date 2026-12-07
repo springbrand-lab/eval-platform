@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@springbrand/auth-sdk': npm:@springbrand/auth@0.2.0-alpha.12
+
 patchedDependencies:
   '@springbrand/agent-config-editor@0.1.0-alpha.5': a71b570ddeb9f9a6a69dafbeafa53ef5d114c5d97d1c553700e899c92f59f3fd
 
@@ -38,8 +41,8 @@ importers:
         specifier: workspace:*
         version: link:../../vendor/sp-platform/packages/agent-contracts
       '@springbrand/auth':
-        specifier: 0.2.0-alpha.8
-        version: 0.2.0-alpha.8(@springbrand/http@0.1.0-alpha.10(@springbrand/errors@0.1.0-alpha.4)(@tanstack/react-query@5.104.2(react@19.3.0))(hono@4.12.33)(zod@4.6.5))(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(hono@4.12.33)(zod@4.6.5)
+        specifier: 0.2.0-alpha.12
+        version: 0.2.0-alpha.12(@springbrand/http@0.1.0-alpha.11(@springbrand/errors@0.1.0-alpha.4)(@tanstack/react-query@5.104.2(react@19.3.0))(hono@4.12.33)(zod@4.6.5))(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(hono@4.12.33)(zod@4.6.5)
       '@springbrand/eval-harness':
         specifier: workspace:*
         version: link:../../vendor/sp-platform/packages/eval-harness
@@ -3302,8 +3305,8 @@ packages:
       agents: '>=0.33.0 <0.34.0'
       ai: ^7.0.0
 
-  '@springbrand/auth@0.2.0-alpha.7':
-    resolution: {integrity: sha512-HzaYYBX/VOM7d1Z9IDzbFUgz+o8gfmDfSA9Gt6VHpWN6azInG3XOQKFY8ACZDiqmt9REiqG0vpNWNc3uxp6p5A==}
+  '@springbrand/auth@0.2.0-alpha.12':
+    resolution: {integrity: sha512-ptTjZci/NykK9Yxkxz1qTmJ3w1j+vELI+c7r8TLCsVCinx6vyHkkW35yR6wxn6KMLZ8U33Qdu/O0yonT09j5IA==}
     peerDependencies:
       '@springbrand/http': '>=0.0.0-0'
       drizzle-orm: ^0.45.0
@@ -3317,19 +3320,12 @@ packages:
       zod:
         optional: true
 
-  '@springbrand/auth@0.2.0-alpha.8':
-    resolution: {integrity: sha512-UxjoQ0K9hxY1Pk1RZd+/RNe0QxW7KK20qGMQfqkCHC+tTCQdMSmlKUdZFgVGaPg1hsJza3oxStiQDH9ioMiQSQ==}
+  '@springbrand/email@0.1.0-alpha.4':
+    resolution: {integrity: sha512-YyZSr+R2XUpJk3pY1ORaXvOLArLjrIrs5bbhC9yrl94ZEQ975Ij8yPYUCLkHfLLimLQoHQA2JThEwMIC1sMsnw==}
     peerDependencies:
-      '@springbrand/http': '>=0.0.0-0'
-      drizzle-orm: ^0.45.0
-      hono: ^4.12.0
-      zod: ^4.0.0
+      '@aws-sdk/client-sesv2': ^3.1000.0
     peerDependenciesMeta:
-      drizzle-orm:
-        optional: true
-      hono:
-        optional: true
-      zod:
+      '@aws-sdk/client-sesv2':
         optional: true
 
   '@springbrand/errors@0.1.0-alpha.2':
@@ -6295,6 +6291,9 @@ packages:
   possible-typed-array-names@1.1.0:
     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
     engines: {node: '>= 0.4'}
+
+  postal-mime@2.7.4:
+    resolution: {integrity: sha512-0WdnFQYUrPGGTFu1uOqD2s7omwua8xaeYGdO6rb88oD5yJ/4pPHDA4sdWqfD8wQVfCny563n/HQS7zTFft+f/g==}
 
   postal-mime@2.7.6:
     resolution: {integrity: sha512-UUlyE2KlxmvwMGq060onF/VWU3zD6dVW31FwokQ5v26jWd35fbs2MoTFzh+jXnPwAyV2MULMKXcBInGOl5TO6Q==}
@@ -10799,7 +10798,7 @@ snapshots:
     dependencies:
       '@js-temporal/polyfill': 0.5.1
       '@springbrand/agent-runtime': 0.3.5-alpha.2(@ai-sdk/provider@4.0.34)(@aws-sdk/credential-provider-node@3.972.89)(@modelcontextprotocol/sdk@1.32.1(@cfworker/json-schema@4.1.1)(zod@4.6.5))(@smithy/signature-v4@5.7.4)(@springbrand/errors@0.1.0-alpha.4)(@springbrand/model-client@0.1.1-alpha.0)(agents@0.30.1(a176c87e2574b30186e650fab4fc19cd))(ai@7.0.56(zod@4.6.5))(esbuild@0.28.2)(react@19.3.0)(undici@7.29.1)(ws@8.22.0)
-      '@springbrand/auth-sdk': '@springbrand/auth@0.2.0-alpha.7(@springbrand/http@0.1.0-alpha.10(@springbrand/errors@0.1.0-alpha.4)(@tanstack/react-query@5.104.2(react@19.3.0))(hono@4.12.33)(zod@4.6.5))(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(hono@4.12.33)(zod@4.6.5)'
+      '@springbrand/auth-sdk': '@springbrand/auth@0.2.0-alpha.12(@springbrand/http@0.1.0-alpha.10(@springbrand/errors@0.1.0-alpha.4)(@tanstack/react-query@5.104.2(react@19.3.0))(hono@4.12.33)(zod@4.6.5))(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(hono@4.12.33)(zod@4.6.5)'
       '@springbrand/errors': 0.1.0-alpha.4
       '@springbrand/file-renderers': 0.1.0-alpha.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@springbrand/http': 0.1.0-alpha.10(@springbrand/errors@0.1.0-alpha.4)(@tanstack/react-query@5.104.2(react@19.3.0))(hono@4.12.33)(zod@4.6.5)
@@ -10819,6 +10818,7 @@ snapshots:
       - '@ai-sdk/google'
       - '@ai-sdk/provider'
       - '@ai-sdk/react'
+      - '@aws-sdk/client-sesv2'
       - '@aws-sdk/credential-provider-node'
       - '@chat-adapter/telegram'
       - '@date-fns/tz'
@@ -10967,27 +10967,37 @@ snapshots:
       - workflow
       - ws
 
-  '@springbrand/auth@0.2.0-alpha.7(@springbrand/http@0.1.0-alpha.10(@springbrand/errors@0.1.0-alpha.4)(@tanstack/react-query@5.104.2(react@19.3.0))(hono@4.12.33)(zod@4.6.5))(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(hono@4.12.33)(zod@4.6.5)':
+  '@springbrand/auth@0.2.0-alpha.12(@springbrand/http@0.1.0-alpha.10(@springbrand/errors@0.1.0-alpha.4)(@tanstack/react-query@5.104.2(react@19.3.0))(hono@4.12.33)(zod@4.6.5))(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(hono@4.12.33)(zod@4.6.5)':
     dependencies:
       '@simplewebauthn/browser': 14.0.0
       '@simplewebauthn/server': 14.0.3
+      '@springbrand/email': 0.1.0-alpha.4
       '@springbrand/http': 0.1.0-alpha.10(@springbrand/errors@0.1.0-alpha.4)(@tanstack/react-query@5.104.2(react@19.3.0))(hono@4.12.33)(zod@4.6.5)
       jose: 6.2.5
     optionalDependencies:
       drizzle-orm: 0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2)
       hono: 4.12.33
       zod: 4.6.5
+    transitivePeerDependencies:
+      - '@aws-sdk/client-sesv2'
 
-  '@springbrand/auth@0.2.0-alpha.8(@springbrand/http@0.1.0-alpha.10(@springbrand/errors@0.1.0-alpha.4)(@tanstack/react-query@5.104.2(react@19.3.0))(hono@4.12.33)(zod@4.6.5))(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(hono@4.12.33)(zod@4.6.5)':
+  '@springbrand/auth@0.2.0-alpha.12(@springbrand/http@0.1.0-alpha.11(@springbrand/errors@0.1.0-alpha.4)(@tanstack/react-query@5.104.2(react@19.3.0))(hono@4.12.33)(zod@4.6.5))(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(hono@4.12.33)(zod@4.6.5)':
     dependencies:
       '@simplewebauthn/browser': 14.0.0
       '@simplewebauthn/server': 14.0.3
-      '@springbrand/http': 0.1.0-alpha.10(@springbrand/errors@0.1.0-alpha.4)(@tanstack/react-query@5.104.2(react@19.3.0))(hono@4.12.33)(zod@4.6.5)
+      '@springbrand/email': 0.1.0-alpha.4
+      '@springbrand/http': 0.1.0-alpha.11(@springbrand/errors@0.1.0-alpha.4)(@tanstack/react-query@5.104.2(react@19.3.0))(hono@4.12.33)(zod@4.6.5)
       jose: 6.2.5
     optionalDependencies:
       drizzle-orm: 0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2)
       hono: 4.12.33
       zod: 4.6.5
+    transitivePeerDependencies:
+      - '@aws-sdk/client-sesv2'
+
+  '@springbrand/email@0.1.0-alpha.4':
+    dependencies:
+      postal-mime: 2.7.4
 
   '@springbrand/errors@0.1.0-alpha.2': {}
 
@@ -14257,6 +14267,8 @@ snapshots:
       points-on-curve: 0.2.0
 
   possible-typed-array-names@1.1.0: {}
+
+  postal-mime@2.7.4: {}
 
   postal-mime@2.7.6: {}
 
