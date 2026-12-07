@@ -21,7 +21,7 @@
     "@eval-platform/eval-runtime": "workspace:*",
     "@hono/node-server": "1.19.17",
     "@hono/zod-openapi": "1.5.1",
-    "@springbrand/agent-config-editor": "0.1.0-alpha.5",
+    "@springbrand/agent-config-editor": "0.1.0-alpha.6",
     "@springbrand/agent-contracts": "workspace:*",
     "@springbrand/auth": "0.2.0-alpha.12",
     "@springbrand/eval-harness": "workspace:*",

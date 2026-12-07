@@ -32,9 +32,5 @@ minimumReleaseAgeExclude:
   - '@springbrand/errors@0.1.0-alpha.4'
   - "@springbrand/http"
 
-# agent-config-editor 0.1.0-alpha.5 pins auth alpha.7, which the private registry no longer has.
-overrides:
-  '@springbrand/auth-sdk': npm:@springbrand/auth@0.2.0-alpha.12
-
 patchedDependencies:
-  '@springbrand/agent-config-editor@0.1.0-alpha.5': patches/@springbrand__agent-config-editor@0.1.0-alpha.5.patch
+  '@springbrand/agent-config-editor@0.1.0-alpha.6': patches/@springbrand__agent-config-editor@0.1.0-alpha.6.patch

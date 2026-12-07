@@ -4,11 +4,8 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  '@springbrand/auth-sdk': npm:@springbrand/auth@0.2.0-alpha.12
-
 patchedDependencies:
-  '@springbrand/agent-config-editor@0.1.0-alpha.5': a71b570ddeb9f9a6a69dafbeafa53ef5d114c5d97d1c553700e899c92f59f3fd
+  '@springbrand/agent-config-editor@0.1.0-alpha.6': a71b570ddeb9f9a6a69dafbeafa53ef5d114c5d97d1c553700e899c92f59f3fd
 
 importers:
 
@@ -35,8 +32,8 @@ importers:
         specifier: 1.5.1
         version: 1.5.1(hono@4.12.33)(zod@4.6.5)
       '@springbrand/agent-config-editor':
-        specifier: 0.1.0-alpha.5
-        version: 0.1.0-alpha.5(patch_hash=a71b570ddeb9f9a6a69dafbeafa53ef5d114c5d97d1c553700e899c92f59f3fd)(@ai-sdk/provider@4.0.34)(@aws-sdk/credential-provider-node@3.972.89)(@date-fns/tz@1.5.0)(@modelcontextprotocol/sdk@1.32.1(@cfworker/json-schema@4.1.1)(zod@4.6.5))(@smithy/signature-v4@5.7.4)(@springbrand/model-client@0.1.1-alpha.0)(@tanstack/react-query@5.104.2(react@19.3.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(agents@0.30.1(a176c87e2574b30186e650fab4fc19cd))(ai@7.0.56(zod@4.6.5))(date-fns@4.4.0)(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react-icons@5.6.0(react@19.3.0))(react@19.3.0)(recharts@2.15.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(undici@7.29.1)(ws@8.22.0)
+        specifier: 0.1.0-alpha.6
+        version: 0.1.0-alpha.6(patch_hash=a71b570ddeb9f9a6a69dafbeafa53ef5d114c5d97d1c553700e899c92f59f3fd)(@ai-sdk/provider@4.0.34)(@aws-sdk/credential-provider-node@3.972.89)(@date-fns/tz@1.5.0)(@modelcontextprotocol/sdk@1.32.1(@cfworker/json-schema@4.1.1)(zod@4.6.5))(@smithy/signature-v4@5.7.4)(@springbrand/model-client@0.1.1-alpha.0)(@tanstack/react-query@5.104.2(react@19.3.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(agents@0.30.1(a176c87e2574b30186e650fab4fc19cd))(ai@7.0.56(zod@4.6.5))(date-fns@4.4.0)(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react-icons@5.6.0(react@19.3.0))(react@19.3.0)(recharts@2.15.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(undici@7.29.1)(ws@8.22.0)
       '@springbrand/agent-contracts':
         specifier: workspace:*
         version: link:../../vendor/sp-platform/packages/agent-contracts
@@ -147,8 +144,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       '@springbrand/agent-config-editor':
-        specifier: 0.1.0-alpha.5
-        version: 0.1.0-alpha.5(patch_hash=a71b570ddeb9f9a6a69dafbeafa53ef5d114c5d97d1c553700e899c92f59f3fd)(@ai-sdk/provider@4.0.34)(@aws-sdk/credential-provider-node@3.972.89)(@date-fns/tz@1.5.0)(@modelcontextprotocol/sdk@1.32.1(@cfworker/json-schema@4.1.1)(zod@4.6.5))(@smithy/signature-v4@5.7.4)(@springbrand/model-client@0.1.1-alpha.0)(@tanstack/react-query@5.104.2(react@19.3.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(agents@0.30.1(a176c87e2574b30186e650fab4fc19cd))(ai@7.0.56(zod@4.6.5))(date-fns@4.4.0)(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react-icons@5.6.0(react@19.3.0))(react@19.3.0)(recharts@2.15.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(undici@7.29.1)(ws@8.22.0)
+        specifier: 0.1.0-alpha.6
+        version: 0.1.0-alpha.6(patch_hash=a71b570ddeb9f9a6a69dafbeafa53ef5d114c5d97d1c553700e899c92f59f3fd)(@ai-sdk/provider@4.0.34)(@aws-sdk/credential-provider-node@3.972.89)(@date-fns/tz@1.5.0)(@modelcontextprotocol/sdk@1.32.1(@cfworker/json-schema@4.1.1)(zod@4.6.5))(@smithy/signature-v4@5.7.4)(@springbrand/model-client@0.1.1-alpha.0)(@tanstack/react-query@5.104.2(react@19.3.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(agents@0.30.1(a176c87e2574b30186e650fab4fc19cd))(ai@7.0.56(zod@4.6.5))(date-fns@4.4.0)(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react-icons@5.6.0(react@19.3.0))(react@19.3.0)(recharts@2.15.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(undici@7.29.1)(ws@8.22.0)
       '@springbrand/agent-contracts':
         specifier: workspace:*
         version: link:../../vendor/sp-platform/packages/agent-contracts
@@ -3290,8 +3287,8 @@ packages:
   '@speed-highlight/core@1.2.24':
     resolution: {integrity: sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw==}
 
-  '@springbrand/agent-config-editor@0.1.0-alpha.5':
-    resolution: {integrity: sha512-87uHYrXZGRSDlvFLIXLQazF4bfiPGReMJnWDv70vmOfH5xVjehNsdwdYnNjsrXBShmTSrUeVqCVPS6g4ekGm8Q==}
+  '@springbrand/agent-config-editor@0.1.0-alpha.6':
+    resolution: {integrity: sha512-ETfzCBojiBcdd6mSwVbayr4UrwcHZbksdZ/8ZeEmXotf+DtxSri9G8sCR6Hwv+CJpvzLX9FdSUjcNGNVjaCXwg==}
     peerDependencies:
       '@tanstack/react-query': ^5.0.0
       react: ^19.0.0
@@ -10794,7 +10791,7 @@ snapshots:
 
   '@speed-highlight/core@1.2.24': {}
 
-  '@springbrand/agent-config-editor@0.1.0-alpha.5(patch_hash=a71b570ddeb9f9a6a69dafbeafa53ef5d114c5d97d1c553700e899c92f59f3fd)(@ai-sdk/provider@4.0.34)(@aws-sdk/credential-provider-node@3.972.89)(@date-fns/tz@1.5.0)(@modelcontextprotocol/sdk@1.32.1(@cfworker/json-schema@4.1.1)(zod@4.6.5))(@smithy/signature-v4@5.7.4)(@springbrand/model-client@0.1.1-alpha.0)(@tanstack/react-query@5.104.2(react@19.3.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(agents@0.30.1(a176c87e2574b30186e650fab4fc19cd))(ai@7.0.56(zod@4.6.5))(date-fns@4.4.0)(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react-icons@5.6.0(react@19.3.0))(react@19.3.0)(recharts@2.15.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(undici@7.29.1)(ws@8.22.0)':
+  '@springbrand/agent-config-editor@0.1.0-alpha.6(patch_hash=a71b570ddeb9f9a6a69dafbeafa53ef5d114c5d97d1c553700e899c92f59f3fd)(@ai-sdk/provider@4.0.34)(@aws-sdk/credential-provider-node@3.972.89)(@date-fns/tz@1.5.0)(@modelcontextprotocol/sdk@1.32.1(@cfworker/json-schema@4.1.1)(zod@4.6.5))(@smithy/signature-v4@5.7.4)(@springbrand/model-client@0.1.1-alpha.0)(@tanstack/react-query@5.104.2(react@19.3.0))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(agents@0.30.1(a176c87e2574b30186e650fab4fc19cd))(ai@7.0.56(zod@4.6.5))(date-fns@4.4.0)(drizzle-orm@0.45.3(@cloudflare/workers-types@4.20260702.1)(@types/pg@8.23.1)(pg@8.23.1)(sql.js@1.15.2))(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react-icons@5.6.0(react@19.3.0))(react@19.3.0)(recharts@2.15.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(undici@7.29.1)(ws@8.22.0)':
     dependencies:
       '@js-temporal/polyfill': 0.5.1
       '@springbrand/agent-runtime': 0.3.5-alpha.2(@ai-sdk/provider@4.0.34)(@aws-sdk/credential-provider-node@3.972.89)(@modelcontextprotocol/sdk@1.32.1(@cfworker/json-schema@4.1.1)(zod@4.6.5))(@smithy/signature-v4@5.7.4)(@springbrand/errors@0.1.0-alpha.4)(@springbrand/model-client@0.1.1-alpha.0)(agents@0.30.1(a176c87e2574b30186e650fab4fc19cd))(ai@7.0.56(zod@4.6.5))(esbuild@0.28.2)(react@19.3.0)(undici@7.29.1)(ws@8.22.0)
