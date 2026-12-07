@@ -6,7 +6,7 @@ Description: >-
 Parameters:
   ExistingEc2InstanceId:
     Type: AWS::EC2::Instance::Id
-    Default: i-066109bf4a9a9e1a5
+    Default: i-020c4629c5fae5b22
   ExistingInstanceRoleName:
     Type: String
     Default: sp-platform-api-instance
