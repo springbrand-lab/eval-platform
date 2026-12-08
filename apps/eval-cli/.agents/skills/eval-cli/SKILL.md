@@ -39,7 +39,7 @@ Eval checks the person's IAM permissions on every call. There is no separate app
 
 ## Files
 
-- A file the user sent in Feishu: save it to the sandbox with `read_feishu_attachment` first, then upload it from there.
+- A file the user sent in chat: save it to the sandbox with `read_chat_attachment` first, then upload it from there.
 - `eval-cli data upload <file> --kind prompt|material|session|skill|reference` prints an `uploadRef`. An upload is staging only: it is not saved until the write that uses it completes.
 - Skill and reference uploads have one-step commands: `agent-resources upload-skill` and `agent-resources upload-reference`.
 - `run trajectory --out <file>` keeps the file only when it is complete and its hash matches. On `DOWNLOAD_INVALID`, try once more, then tell the user it could not be downloaded completely.
